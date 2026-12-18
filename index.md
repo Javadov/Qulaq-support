@@ -1,7 +1,7 @@
 # qulaq – support
 
-qulaq spelar radio och poddar på dina Google Cast-högtalare och skärmar. Telefonen fungerar som fjärrkontroll;
-ljudet hämtas av högtalaren själv.
+qulaq spelar radio och poddar på dina Google Cast-högtalare och skärmar, eller direkt i telefonen med hörlurar
+och Bluetooth. På en högtalare fungerar telefonen som fjärrkontroll; ljudet hämtas av högtalaren själv.
 
 - [Integritetspolicy](privacy)
 - [Rapportera ett fel eller ställ en fråga](https://github.com/Javadov/Qulaq-support/issues/new)
@@ -24,12 +24,17 @@ Det är iOS som kräver att telefonen låses upp innan en app får styra något.
 På iPhone räknar timern bara medan qulaq är igång. Har appen stängts av systemet stängs högtalaren
 av nästa gång du öppnar appen.
 
+**Jag får ingen notis om nya avsnitt.**
+Kontrollera att *Notis om nya avsnitt* är på i appens inställningar och att qulaq får visa notiser i telefonens
+inställningar. På iPhone bestämmer iOS när appen får kolla i bakgrunden, oftast några gånger per dag, så en
+notis kan komma några timmar efter att avsnittet släppts. *Bakgrundsuppdatering* måste också vara på för qulaq.
+
 ---
 
 # qulaq – support (English)
 
-qulaq plays radio and podcasts on your Google Cast speakers and displays. The phone is the remote control;
-the speaker streams the audio itself.
+qulaq plays radio and podcasts on your Google Cast speakers and displays, or right on your phone with headphones
+and Bluetooth. On a speaker, the phone is the remote control and the speaker streams the audio itself.
 
 - [Privacy policy](privacy)
 - [Report a problem or ask a question](https://github.com/Javadov/Qulaq-support/issues/new)
@@ -44,3 +49,8 @@ stations that failed to start. Try another station or a different audio quality.
 
 **The sleep timer didn't stop the speaker (iPhone):** the timer runs only while qulaq is running. If iOS has
 suspended the app, the speaker is stopped the next time you open it.
+
+**No new episode notifications:** check that *New episode notifications* is on in the app's settings and that qulaq
+may send notifications in your phone's settings. On iPhone, iOS decides when the app may check in the background,
+usually a few times a day, so a notification can arrive a few hours after the episode is published.
+*Background App Refresh* must also be on for qulaq.
