@@ -34,6 +34,20 @@
   try { Object.assign(scene, JSON.parse(store.get('scene') || '{}')); } catch (_) { /* trasigt */ }
   let photo = { id: store.get('photoId') || '', data: store.get('photo') || '' };
 
+  /** Hämtar en bild och försöker igen om nätet hackar. Klar även om den aldrig kommer. */
+  function load(img, url) {
+    return new Promise((done) => {
+      let tries = 0;
+      img.onload = () => done(true);
+      img.onerror = () => {
+        if (img.wanted !== url || ++tries > 4) return done(false);
+        setTimeout(() => { if (img.wanted === url) { img.removeAttribute('src'); img.src = url; } }, 400 * tries);
+      };
+      img.wanted = url;
+      img.src = url;
+    });
+  }
+
   // ---------- Färg ----------
   const rainbow = () => scene.color === 'rainbow';
   function hue(h) {
@@ -185,6 +199,7 @@
     moving = [];
     reels = [];
     halos = [];
+    const waiting = [];
     // Fyller hela skärmen, även om den inte är exakt 16:9.
     const w = Math.max(innerWidth, (innerHeight * 16) / 9);
     root.style.width = w + 'px';
@@ -196,7 +211,7 @@
     };
     const img = (name, p) => {
       const el = new Image();
-      el.src = `fronts/${name}.webp`;
+      waiting.push(load(el, `fronts/${name}.webp`));
       if (!p) el.className = 'whole';
       return put(el, p);
     };
@@ -209,6 +224,11 @@
       const d = window.FRONTS.deck;
       img('deck');
       div('band', d.band);
+      // Örat till vänster om fönstret och namnet till höger, tryckt på bandet.
+      const side = (d.hub.x - d.band.x), ear = div('print', { x: d.band.x, y: d.band.y, w: side, h: d.band.h });
+      ear.appendChild($('#brand svg').cloneNode(true));
+      const word = div('print', { x: d.hub.x + d.hub.w, y: d.band.y, w: d.band.x + d.band.w - d.hub.x - d.hub.w, h: d.band.h });
+      word.appendChild($('#brand span').cloneNode(true));
       img('hub', d.hub);
       reels = d.reels.map((p) => img('reel', p));
       const label = div('label', { x: 0.138, y: 0.15, w: 0.724, h: 0.125 });
@@ -227,6 +247,9 @@
       });
     }
     label();
+    // Tona in först när alla bilder är hämtade, så att den inte byggs upp bit för bit.
+    root.classList.remove('ready');
+    Promise.all(waiting).then(() => { if (frontBuilt === key) root.classList.add('ready'); });
   }
   function label() {
     const now = $('#front .now'), l = $('#front .label');
@@ -305,6 +328,7 @@
       };
       const f = g.createLinearGradient(0, y0 - amp * 1.5, 0, y0 + h * 0.4);
       f.addColorStop(0, rgba(c, 0.07));
+      f.addColorStop(0.5, rgba(c, 0.022));
       f.addColorStop(1, rgba(c, 0));
       g.beginPath();
       g.moveTo(0, y(0));
@@ -457,9 +481,10 @@
     g.fillStyle = '#07070b';
     g.fillRect(0, 0, w, h);
     const cx = w / 2, cy = h * 0.46, c = colorAt(0.5), speed = playing ? 0.07 + level[0] * 0.4 : 0.02;
-    const f = g.createRadialGradient(cx, cy, 0, cx, cy, h * 0.75);
+    const f = g.createRadialGradient(cx, cy, 0, cx, cy, w * 0.62);
     f.addColorStop(0, rgba(c, 0.12 + level[0] * 0.38));
-    f.addColorStop(0.4, rgba(mix(c, [70, 40, 160], 0.6), 0.1 + level[1] * 0.16));
+    f.addColorStop(0.3, rgba(mix(c, [70, 40, 160], 0.6), 0.1 + level[1] * 0.16));
+    f.addColorStop(0.65, rgba(mix(c, [70, 40, 160], 0.6), 0.03 + level[1] * 0.04));
     f.addColorStop(1, rgba(c, 0));
     g.fillStyle = f;
     g.fillRect(0, 0, w, h);
@@ -562,7 +587,7 @@
       if (ratio > 0.5) box.style.margin = '0 4vw';
       const add = (i, cls) => {
         const img = new Image();
-        img.src = `speakers/${id}-${i}.webp`;
+        load(img, `speakers/${id}-${i}.webp`);
         if (cls) img.className = cls;
         box.appendChild(img);
         return img;
@@ -586,7 +611,12 @@
   const DRAW = {
     equalizer: drawEqualizer, ring: drawRing, waves: drawWaves, led: drawLed, vu: drawVu, stars: drawStars, disco: drawDisco,
   };
-  function setColor(c) { document.documentElement.style.setProperty('--c', c.join(', ')); }
+  function setColor(c) {
+    const root = document.documentElement.style;
+    root.setProperty('--c', c.join(', '));
+    // Trycket på kassetten: mörkt på ljusa band, ljust på mörka.
+    root.setProperty('--ink', c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11 > 142 ? '#2b2620' : '#fbf7ee');
+  }
 
   function apply() {
     if (!SCENES.includes(scene.scene)) scene.scene = 'cover';
@@ -611,8 +641,9 @@
 
   function logo(img, url) {
     img.style.display = 'none';
-    img.onload = () => { img.style.display = ''; };
-    if (url) img.src = url; else img.removeAttribute('src');
+    img.wanted = url;
+    if (url) load(img, url).then((ok) => { if (ok && img.wanted === url) img.style.display = ''; });
+    else img.removeAttribute('src');
   }
   function show(now) {
     const before = shown;
@@ -652,7 +683,7 @@
   // Texten flyttar sig lite då och då, så att den inte bränner fast på OLED-skärmar.
   setInterval(() => {
     const a = Math.random() * 7;
-    $('#info').style.transform = `translate(${(Math.cos(a) * 1).toFixed(2)}vw, ${(Math.sin(a) * 1).toFixed(2)}vh)`;
+    for (const id of ['#info', '#brand']) $(id).style.transform = `translate(${Math.cos(a).toFixed(2)}vw, ${Math.sin(a).toFixed(2)}vh)`;
   }, 45000);
 
   // ---------- Från telefonen ----------
