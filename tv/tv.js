@@ -15,7 +15,7 @@
 
   const SCENES = [
     'cover', 'wall', 'cassette', 'speaker', 'photo', //
-    'equalizer', 'ring', 'waves', 'led', 'vu', 'stars', 'disco',
+    'equalizer', 'ring', 'waves', 'led', 'vu', 'stars', 'disco', 'newyear',
   ];
   const COLORS = {
     orange: [255, 138, 60], red: [255, 72, 62], pink: [255, 96, 176], purple: [168, 104, 255],
@@ -30,7 +30,7 @@
   };
 
   let shown = {};
-  let scene = { scene: 'cover', speaker: 'tower', front: 'walnut', color: 'orange', photo: '' };
+  let scene = { scene: 'cover', speaker: 'tower', front: 'walnut', color: 'orange', photo: '', lang: 'en', tz: -new Date().getTimezoneOffset(), skew: 0 };
   try { Object.assign(scene, JSON.parse(store.get('scene') || '{}')); } catch (_) { /* trasigt */ }
   let photo = { id: store.get('photoId') || '', data: store.get('photo') || '' };
 
@@ -565,6 +565,13 @@
     }
   }
 
+  // ---------- Nyår ----------
+  let newYear = null;
+  const drawNewYear = (w, h, dt) => {
+    newYear = newYear || window.NewYear({ g, level, colorAt, ear: EAR, state: scene });
+    newYear.draw(w, h, dt, playing, fps);
+  };
+
   // ---------- Högtalare ----------
   let moving = [], built = '';
   function buildSpeaker() {
@@ -610,6 +617,7 @@
   // ---------- Visa ----------
   const DRAW = {
     equalizer: drawEqualizer, ring: drawRing, waves: drawWaves, led: drawLed, vu: drawVu, stars: drawStars, disco: drawDisco,
+    newyear: drawNewYear,
   };
   function setColor(c) {
     const root = document.documentElement.style;
@@ -692,9 +700,14 @@
     if (!m || typeof m !== 'object') return;
     if (m.type === 'SCENE') {
       for (const k of ['scene', 'speaker', 'front', 'color', 'photo']) if (typeof m[k] === 'string') scene[k] = m[k];
+      if (typeof m.lang === 'string') scene.lang = m.lang;
+      if (Number.isFinite(m.tz)) scene.tz = m.tz;
+      if (Number.isFinite(m.now)) scene.skew = m.now - Date.now();
       store.set('scene', JSON.stringify(scene));
       if (scene.scene === 'photo' && scene.photo && scene.photo !== photo.id) reply({ type: 'NEED_PHOTO', id: scene.photo });
       apply();
+    } else if (m.type === 'MIDNIGHT') {
+      if (body.dataset.scene === 'newyear' && newYear) newYear.preview();
     } else if (m.type === 'DIAG') {
       // För felsökning: hur många bilder i sekunden, och om ljudet går att läsa på riktigt.
       reply({ type: 'DIAG', scene: body.dataset.scene, fps, real, peak, cors: audio.crossOrigin, size: innerWidth + 'x' + innerHeight, ua: navigator.userAgent });
@@ -722,10 +735,13 @@
 
   if (demo) {
     for (const k of ['scene', 'speaker', 'front', 'color']) if (query.get(k)) scene[k] = query.get(k);
+    if (query.get('lang')) scene.lang = query.get('lang');
+    scene.plain = query.has('plain');
     playing = !query.has('paused');
     apply();
     show({ title: query.get('title') || 'P3', sub: 'Robyn – Dancing On My Own', image: query.get('image') || '', duration: 0, time: 0 });
     window.qulaqDemo = { receive, state: () => ({ scene, photo: photo.id, shown: body.dataset.scene }) };
+    if (query.has('at')) { drawNewYear(canvas.width, canvas.height, 0); newYear.preview(+query.get('at'), 600); }
     return;
   }
 
