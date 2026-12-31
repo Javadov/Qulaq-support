@@ -1,6 +1,6 @@
 # Integritetspolicy för qulaq
 
-*Senast uppdaterad: 18 december 2026*
+*Senast uppdaterad: 31 december 2026*
 
 qulaq spelar radio och poddar på dina högtalare och skärmar med Google Cast, eller direkt i telefonen.
 Appen har inga konton, ingen reklam, ingen analys och ingen spårning.
@@ -30,6 +30,14 @@ men tjänsterna ser, som alltid på internet, telefonens IP-adress.
 
 Spelar du på en högtalare hämtar högtalaren själv ljudet. Lyssnar du i telefonen hämtar telefonen det.
 
+## Egen bild på TV:n
+
+Du kan välja en egen bild som visas på TV:n medan du lyssnar. Appen får bara den bild du själv väljer. Den sparas
+på telefonen och skickas direkt till TV:n över ditt Wi‑Fi, aldrig till oss eller någon annan. TV:n sparar en kopia,
+så att bilden kan visas nästa gång också. Kopian ersätts när du väljer en ny bild.
+
+Det övriga som visas på TV:n är en webbsida som TV:n hämtar från GitHub Pages (javadov.github.io).
+
 ## Notiser om nya avsnitt
 
 Följer du en podd kan appen visa en notis när ett nytt avsnitt kommer. Telefonen kollar då och då poddens
@@ -57,7 +65,7 @@ Frågor: öppna ett ärende på https://github.com/Javadov/Qulaq-support/issues
 
 # Privacy policy for qulaq
 
-*Last updated: 18 December 2026*
+*Last updated: 31 December 2026*
 
 qulaq plays radio and podcasts on your speakers and displays with Google Cast, or right on your phone.
 The app has no accounts, no ads, no analytics and no tracking.
@@ -71,6 +79,11 @@ podcast search) and the stations' and podcasts' own servers (streams, episode li
 These requests contain no information about you, though, as with any internet request, the services see your
 phone's IP address. Your podcast search terms are sent to Apple without anything that identifies you.
 On a speaker, the speaker fetches the audio itself; when you listen on the phone, the phone fetches it.
+
+**Your own photo on the TV:** you can choose a photo to show on the TV while you listen. The app only gets the
+photo you pick. It is stored on your phone and sent straight to the TV over your Wi‑Fi, never to us or anyone else.
+The TV keeps a copy so it can show the photo next time; the copy is replaced when you choose a new one.
+Everything else shown on the TV is a web page the TV loads from GitHub Pages (javadov.github.io).
 
 **New episode notifications:** if you follow a podcast, your phone checks its episode list in the background
 from time to time and creates the notification itself. There is no server and no push: nobody else knows which
