@@ -5,21 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Qulaq TV</title>
-<link rel="stylesheet" href="tv.css">
+<link rel="stylesheet" href="tv.css?2">
 </head>
 <body data-scene="cover">
-<div id="back"></div>
+<canvas id="aura" width="64" height="36"></canvas>
 <div id="photo"></div>
 <canvas id="canvas"></canvas>
 <div id="stage"><div class="light"></div><div class="floor"></div><div class="row"></div></div>
-<div id="cover"><img alt=""><span></span></div>
+<div id="front"></div>
+<div id="cover">
+  <div class="mark">
+    <i></i><i></i>
+    <svg viewBox="273 163 574 730" fill="none" stroke-width="74" stroke-linecap="round">
+      <path stroke="currentColor" d="M319 515A250 250 0 1 1 781 567C736 652 661 687 631 777C606 852 541 877 481 847M433 496A135 135 0 1 1 647 553"/>
+      <circle cx="560" cy="450" r="46" fill="#d9693a"/>
+    </svg>
+  </div>
+  <div class="word">qulaq</div>
+  <div class="title"></div>
+  <div class="sub"></div>
+</div>
 <div id="info">
   <img alt="">
   <div class="text"><div class="title"></div><div class="sub"></div></div>
 </div>
 <div id="progress"><i></i></div>
 <audio id="player"></audio>
-<script src="speakers.js"></script>
-<script src="tv.js"></script>
+<script src="speakers.js?2"></script>
+<script src="fronts.js?2"></script>
+<script src="tv.js?2"></script>
 </body>
 </html>
